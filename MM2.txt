@@ -1,0 +1,851 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
+local RunService = game:GetService("RunService")
+
+local localPlayer = Players.LocalPlayer
+local targetStorage = game:GetService("CoreGui") or localPlayer:WaitForChild("PlayerGui")
+
+_G.EliteHubGlobalData = _G.EliteHubGlobalData or { SavedConfigs = {} }
+
+if targetStorage:FindFirstChild("MM2RoleNeonHub") then 
+	targetStorage.MM2RoleNeonHub:Destroy() 
+end
+
+local sg = Instance.new("ScreenGui", targetStorage)
+sg.Name = "MM2RoleNeonHub"
+sg.ResetOnSpawn = false
+
+local mf = Instance.new("Frame", sg)
+mf.Name = "M"
+mf.Size = UDim2.new(0, 540, 0, 480)
+mf.Position = UDim2.new(0.5, -270, 0.2, 0)
+mf.BackgroundColor3 = Color3.fromRGB(12, 12, 14)
+mf.Active = true
+mf.Draggable = true 
+
+Instance.new("UICorner", mf).CornerRadius = UDim.new(0, 10)
+
+local panelStroke = Instance.new("UIStroke", mf)
+panelStroke.Thickness = 2
+panelStroke.Color = Color3.fromRGB(255, 0, 100)
+_G.MenuStrokeInstance = panelStroke
+
+local tl = Instance.new("TextLabel", mf) 
+tl.Size = UDim2.new(1, 0, 0, 45)
+tl.BackgroundTransparency = 1 
+tl.Text = "🔮 MM2 ELITE HUB PREMIUM v11.0 (Кнопка G)" 
+tl.TextColor3 = Color3.fromRGB(255, 255, 255)
+tl.TextSize = 13
+tl.Font = Enum.Font.GothamBold
+
+local closeBtn = Instance.new("TextButton", mf)
+closeBtn.Size = UDim2.new(0, 24, 0, 24)
+closeBtn.Position = UDim2.new(1, -34, 0, 10)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+closeBtn.Text = "❌"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 10
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 5)
+
+local tabsFrame = Instance.new("Frame", mf)
+tabsFrame.Size = UDim2.new(1, -20, 0, 35)
+tabsFrame.Position = UDim2.new(0, 10, 0, 45)
+tabsFrame.BackgroundTransparency = 1
+
+local tabsLayout = Instance.new("UIListLayout", tabsFrame)
+tabsLayout.FillDirection = Enum.FillDirection.Horizontal
+tabsLayout.Padding = UDim.new(0, 5)
+
+_G.MM2Tabs = {}
+local function createTabScroll(name)
+	local scroll = Instance.new("ScrollingFrame", mf)
+	scroll.Size = UDim2.new(1, -20, 1, -95)
+	scroll.Position = UDim2.new(0, 10, 0, 85)
+	scroll.BackgroundTransparency = 1
+	scroll.BorderSizePixel = 0
+	scroll.ScrollBarThickness = 4
+	scroll.ScrollBarImageColor3 = Color3.fromRGB(45, 45, 50)
+	scroll.Visible = false
+	scroll.Name = name .. "Scroll"
+	
+	local list = Instance.new("UIListLayout", scroll)
+	list.Padding = UDim.new(0, 8)
+	
+	scroll.CanvasSize = UDim2.new(0, 0, 0, list.AbsoluteContentSize.Y + 20)
+	list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		scroll.CanvasSize = UDim2.new(0, 0, 0, list.AbsoluteContentSize.Y + 20)
+	end)
+	
+	_G.MM2Tabs[name] = scroll
+	return scroll
+end
+
+createTabScroll("Main")
+createTabScroll("ESP")
+createTabScroll("AIM")
+createTabScroll("Theme")
+createTabScroll("Config")
+
+local function selectTab(tabName)
+	for name, container in pairs(_G.MM2Tabs) do
+		container.Visible = (name == tabName)
+	end
+end
+_G.SelectMM2Tab = selectTab
+
+local function createTabButton(name)
+	local btn = Instance.new("TextButton", tabsFrame)
+	btn.Size = UDim2.new(0, 100, 1, 0)
+	btn.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+	btn.Text = name:upper()
+	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 10
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 5)
+	local s = Instance.new("UIStroke", btn)
+	s.Thickness = 1
+	s.Color = Color3.fromRGB(45, 45, 52)
+	btn.MouseButton1Click:Connect(function() selectTab(name) end)
+end
+
+createTabButton("Main")
+createTabButton("ESP")
+createTabButton("AIM")
+createTabButton("Theme")
+createTabButton("Config")
+selectTab("Main")
+
+local function setMenuNavigation(active)
+	if active then
+		UserInputService.MouseIconEnabled = true
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	else
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	end
+end
+_G.SetMM2Navigation = setMenuNavigation
+setMenuNavigation(true)
+
+closeBtn.MouseButton1Click:Connect(function() 
+	setMenuNavigation(false)
+	sg:Destroy() 
+end)
+
+UserInputService.InputBegan:Connect(function(i, g)
+	if not g and i.KeyCode == Enum.KeyCode.G and sg.Parent then
+		mf.Visible = not mf.Visible
+		setMenuNavigation(mf.Visible)
+	end
+end)
+_G.MM2MainGui = sg
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local localPlayer = Players.LocalPlayer
+
+_G.MM2States = { 
+	aimbot = false, esp = false, fly = false, noclip = false, autoWin = false, forceMode = "None",
+	killAura = false, skeletons = false, lines = false, autoCoin = false, boxEsp = false
+}
+_G.MM2Cons = { aim = nil, fov = nil, esp = nil, fly = nil, noclip = nil, autowin = nil, aura = nil, coin = nil }
+_G.MM2FovRadius = 150
+_G.FlySpeedValue = 60
+_G.ThemeColors = { Primary = Color3.fromRGB(255, 0, 100) }
+
+local fovCircle = Drawing.new("Circle")
+fovCircle.Visible = false
+fovCircle.Radius = _G.MM2FovRadius
+fovCircle.Color = Color3.fromRGB(255, 255, 255)
+fovCircle.Thickness = 1.5
+fovCircle.Filled = false
+_G.MM2FovCircle = fovCircle
+
+local function createToggleBtn(tabName, txt, stateKey, cb)
+	local scroll = _G.MM2Tabs[tabName]
+	local c = Instance.new("Frame", scroll)
+	c.Size = UDim2.new(1, -8, 0, 44)
+	c.BackgroundColor3 = Color3.fromRGB(20, 18, 22)
+	Instance.new("UICorner", c).CornerRadius = UDim.new(0, 6)
+	
+	local l = Instance.new("TextLabel", c)
+	l.Size = UDim2.new(1, -70, 1, 0)
+	l.Position = UDim2.new(0, 10, 0, 0)
+	l.BackgroundTransparency = 1
+	l.Text = txt
+	l.TextColor3 = Color3.fromRGB(230, 230, 235)
+	l.TextSize = 11
+	l.Font = Enum.Font.GothamBold
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	
+	local bg = Instance.new("TextButton", c)
+	bg.Size = UDim2.new(0, 45, 0, 22)
+	bg.Position = UDim2.new(1, -55, 0.5, -11)
+	bg.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
+	bg.Text = ""
+	Instance.new("UICorner", bg).CornerRadius = UDim.new(1, 0)
+	
+	local circle = Instance.new("Frame", bg)
+	circle.Size = UDim2.new(0, 16, 0, 16)
+	circle.Position = UDim2.new(0, 3, 0.5, -8)
+	circle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	Instance.new("UICorner", circle).CornerRadius = UDim.new(1, 0)
+	
+	local function updateVisuals(active)
+		TweenService:Create(circle, TweenInfo.new(0.2), {Position = active and UDim2.new(0, 26, 0.5, -8) or UDim2.new(0, 3, 0.5, -8)}):Play()
+		TweenService:Create(bg, TweenInfo.new(0.2), {BackgroundColor3 = active and _G.ThemeColors.Primary or Color3.fromRGB(45, 45, 52)}):Play()
+	end
+	
+	bg.MouseButton1Click:Connect(function()
+		_G.MM2States[stateKey] = not _G.MM2States[stateKey]
+		local active = _G.MM2States[stateKey]
+		updateVisuals(active)
+		cb(active)
+	end)
+	
+	_G.RegisteredToggles = _G.RegisteredToggles or {}
+	_G.RegisteredToggles[stateKey] = updateVisuals
+	return bg
+end
+_G.CreateMM2Toggle = createToggleBtn
+
+local function createActionBtn(tabName, txt, color, cb)
+	local scroll = _G.MM2Tabs[tabName]
+	local b = Instance.new("TextButton", scroll)
+	b.Size = UDim2.new(1, -8, 0, 36)
+	b.BackgroundColor3 = color
+	b.Text = txt
+	b.TextColor3 = Color3.fromRGB(255, 255, 255)
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 11
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+	b.MouseButton1Click:Connect(cb)
+	return b
+end
+_G.CreateMM2Action = createActionBtn
+
+local function createSliderInTab(tabName, text, min, max, default, callback)
+	local scroll = _G.MM2Tabs[tabName]
+	local container = Instance.new("Frame", scroll)
+	container.Size = UDim2.new(1, -8, 0, 50)
+	container.BackgroundColor3 = Color3.fromRGB(20, 18, 22)
+	Instance.new("UICorner", container).CornerRadius = UDim.new(0, 6)
+	
+	local label = Instance.new("TextLabel", container)
+	label.Size = UDim2.new(1, -20, 0, 25)
+	label.Position = UDim2.new(0, 10, 0, 0)
+	label.BackgroundTransparency = 1
+	label.Text = text .. ": " .. tostring(default)
+	label.TextColor3 = Color3.fromRGB(255, 255, 255)
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 11
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	
+	local slideBar = Instance.new("Frame", container)
+	slideBar.Size = UDim2.new(1, -20, 0, 6)
+	slideBar.Position = UDim2.new(0, 10, 0, 32)
+	slideBar.BackgroundColor3 = Color3.fromRGB(45, 45, 52)
+	Instance.new("UICorner", slideBar).CornerRadius = UDim.new(1, 0)
+	
+	local fill = Instance.new("Frame", slideBar)
+	fill.Size = UDim2.new((default - min) / (max - min), 0, 1, 0)
+	fill.BackgroundColor3 = _G.ThemeColors.Primary
+	Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+	
+	_G.SliderBars = _G.SliderBars or {}
+	table.insert(_G.SliderBars, fill)
+	
+	local trigger = Instance.new("TextButton", slideBar)
+	trigger.Size = UDim2.new(1, 0, 1, 0)
+	trigger.BackgroundTransparency = 1
+	trigger.Text = ""
+	
+	local holding = false
+	local function update()
+		local mousePos = UserInputService:GetMouseLocation().X
+		local barPos = slideBar.AbsolutePosition.X
+		local barWidth = slideBar.AbsoluteSize.X
+		local percentage = math.clamp((mousePos - barPos) / barWidth, 0, 1)
+		fill.Size = UDim2.new(percentage, 0, 1, 0)
+		local value = math.floor(min + (max - min) * percentage)
+		label.Text = text .. ": " .. tostring(value)
+		callback(value)
+	end
+	trigger.MouseButton1Down:Connect(function() holding = true update() end)
+	UserInputService.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then holding = false end end)
+	RunService.RenderStepped:Connect(function() if holding then update() end end)
+end
+_G.CreateMM2Slider = createSliderInTab
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local localPlayer = Players.LocalPlayer
+
+local function getPlayerRole(player)
+	local char = player.Character
+	if not char or not char:FindFirstChild("HumanoidRootPart") then 
+		return "ОЖИДАНИЕ ⏳", Color3.fromRGB(140, 140, 140) 
+	end
+	
+	local humanoid = char:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.Health <= 0 then 
+		return "МЕРТВ 💀", Color3.fromRGB(140, 140, 140) 
+	end
+	
+	local items = {player:FindFirstChild("Backpack"), char}
+	for _, folder in ipairs(items) do
+		if folder then
+			for _, item in ipairs(folder:GetChildren()) do
+				if item:IsA("Tool") then
+					local name = item.Name:lower()
+					if name:find("knife") or name:find("нож") or item:FindFirstChild("KnifeServer") then 
+						return "МАРДЕР 🔪", Color3.fromRGB(255, 30, 30)
+					elseif name:find("gun") or name:find("revolver") or name:find("пистолет") or item:FindFirstChild("GunServer") then 
+						return "ШЕРИФ 🔫", Color3.fromRGB(30, 100, 255) 
+					end
+				end
+			end
+		end
+	end
+	
+	if player:FindFirstChild("PlayerGui") and player.PlayerGui:FindFirstChild("MainGui") then
+		local gameGui = player.PlayerGui.MainGui
+		if gameGui:FindFirstChild("Game") and gameGui.Game:FindFirstChild("RoleDesc") then
+			local text = gameGui.Game.RoleDesc.Text:lower()
+			if text:find("murder") then return "МАРДЕР 🔪", Color3.fromRGB(255, 30, 30) end
+			if text:find("sheriff") or text:find("hero") then return "ШЕРИФ 🔫", Color3.fromRGB(30, 100, 255) end
+		end
+	end
+	
+	-- УМНАЯ ДЕТЕКЦИЯ: Ищем карту раунда по наличию CoinContainer, чтобы Мирные не зависали в сером цвете
+	local isMatchRunning = false
+	for _, child in pairs(Workspace:GetChildren()) do
+		if child:IsA("Model") and (child:FindFirstChild("CoinContainer") or child:FindFirstChild("SpawnPoints")) then
+			isMatchRunning = true
+			break
+		end
+	end
+	
+	if not isMatchRunning then
+		return "ОЖИДАНИЕ ⏳", Color3.fromRGB(140, 140, 140)
+	end
+	
+	return "МИРНЫЙ ✅", Color3.fromRGB(30, 255, 30)
+end
+_G.GetMM2Role = getPlayerRole
+
+local function applyServerBypassChams(player)
+	if player == localPlayer then return end
+	
+	local function draw(char)
+		task.wait(0.3)
+		if not char or not char.Parent then return end
+		
+		local head = char:WaitForChild("Head", 5)
+		if head and head:FindFirstChild("MM2RoleTag") then head.MM2RoleTag:Destroy() end
+		
+		for _, oldH in pairs(Workspace:GetChildren()) do
+			if oldH:IsA("Highlight") and oldH.Name == "Chams_" .. player.Name then oldH:Destroy() end
+		end
+		if not head then return end
+		
+		local bb = Instance.new("BillboardGui", head)
+		bb.Name = "MM2RoleTag"
+		bb.Size = UDim2.new(0, 140, 0, 35)
+		bb.StudsOffset = Vector3.new(0, 3, 0)
+		bb.AlwaysOnTop = true
+		
+		local txt = Instance.new("TextLabel", bb)
+		txt.Size = UDim2.new(1, 0, 1, 0)
+		txt.BackgroundTransparency = 1
+		txt.Font = Enum.Font.GothamBlack
+		txt.TextSize = 11
+		Instance.new("UIStroke", txt).Thickness = 1.5
+		
+		local h = Instance.new("Highlight")
+		h.Name = "Chams_" .. player.Name
+		h.FillTransparency = 0.4
+		h.OutlineTransparency = 0
+		h.OutlineColor = Color3.fromRGB(255, 255, 255)
+		h.Adornee = char
+		h.Parent = Workspace
+		
+		local connection
+		connection = RunService.Heartbeat:Connect(function()
+			if not char or not char.Parent or not _G.MM2States.esp or not _G.MM2MainGui.Parent then 
+				txt.Visible = false
+				h.Enabled = false
+				if not _G.MM2MainGui.Parent then h:Destroy() connection:Disconnect() end
+				return 
+			end
+			
+			txt.Visible = true
+			h.Enabled = true
+			local roleName, roleColor = _G.GetMM2Role(player)
+			
+			txt.Text = player.Name .. "\n[" .. roleName .. "]"
+			txt.TextColor3 = roleColor
+			h.FillColor = roleColor
+		end)
+	end
+	
+	if player.Character then draw(player.Character) end
+	player.CharacterAdded:Connect(draw)
+end
+_G.ApplyMM2ESPLogic = applyServerBypassChams
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local localPlayer = Players.LocalPlayer
+
+-- ФУНКЦИЯ ДЛЯ БЫСТРОГО СОЗДАНИЯ 3D ЛИНИЙ ЧЕРЕЗ ВИДЕОКАРТУ (Обходит лаги 2D Drawing)
+local function create3DLineAdornment(parent, name)
+	local part = parent:FindFirstChild(name)
+	if part then part:Destroy() end
+	
+	local a = Instance.new("BoxHandleAdornment")
+	a.Name = name
+	a.AlwaysOnTop = true
+	a.ZIndex = 4
+	a.Transparency = 0.1
+	a.Parent = parent
+	return a
+end
+
+local function startDrawingESP(plr)
+	if plr == localPlayer then return end
+	
+	local function drawVisuals(char)
+		task.wait(0.5)
+		if not char or not char.Parent then return end
+		
+		local root = char:WaitForChild("HumanoidRootPart", 5)
+		if not root then return end
+		
+		local connection
+		connection = RunService.Heartbeat:Connect(function()
+			if not char or not char.Parent or not _G.MM2States.esp or not _G.MM2MainGui.Parent then
+				if not _G.MM2MainGui.Parent then connection:Disconnect() end
+				-- Скрываем визуалы при выключении
+				for _, child in pairs(char:GetDescendants()) do
+					if child:IsA("BoxHandleAdornment") or child:IsA("SelectionBox") then child.Visible = false end
+				end
+				return
+			end
+			
+			local roleName, roleColor = _G.GetMM2Role(plr)
+			
+			-- 1. СУПЕР ОПТИМИЗИРОВАННЫЙ 3D BOX (Рендерится аппаратно через SelectionBox)
+			local box = root:FindFirstChild("Elite3DBox")
+			if _G.MM2States.boxEsp then
+				if not box then
+					box = Instance.new("SelectionBox", root)
+					box.Name = "Elite3DBox"
+					box.AlwaysOnTop = true
+					box.LineThickness = 0.04
+					box.Adornee = char
+				end
+				box.Visible = true
+				box.Color3 = roleColor
+			else
+				if box then box.Visible = false end
+			end
+			
+			-- 2. СУПЕР ОПТИМИЗИРОВАННЫЕ ТРАССЕРЫ (3D Линия под ноги из лобби)
+			local tracer = root:FindFirstChild("Elite3DTracer")
+			if _G.MM2States.lines and localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart") then
+				if not tracer then
+					tracer = Instance.new("LineHandleAdornment", root)
+					tracer.Name = "Elite3DTracer"
+					tracer.AlwaysOnTop = true
+					tracer.Thickness = 3
+					tracer.Length = 0
+				end
+				local myPos = localPlayer.Character.HumanoidRootPart.Position
+				local diff = myPos - root.Position
+				tracer.Visible = true
+				tracer.Color3 = roleColor
+				tracer.CFrame = CFrame.new(Vector3.new(0,0,0), diff)
+				tracer.Length = diff.Magnitude
+			else
+				if tracer then tracer.Visible = false end
+			end
+			
+			-- 3. СУПЕР ОПТИМИЗИРОВАННЫЙ СКЕЛЕТ (Считается напрямую через кости R15/R6 видеокартой)
+			if _G.MM2States.skeletons then
+				for _, part in pairs(char:GetChildren()) do
+					if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+						local boneLine = part:FindFirstChild("EliteBone") or create3DLineAdornment(part, "EliteBone")
+						boneLine.Visible = true
+						boneLine.Color3 = roleColor
+						boneLine.Adornee = part
+						boneLine.Size = part.Size + Vector3.new(0.01, 0.01, 0.01)
+					end
+				end
+			else
+				for _, part in pairs(char:GetChildren()) do
+					if part:IsA("BasePart") and part:FindFirstChild("EliteBone") then part.EliteBone.Visible = false end
+				end
+			end
+			
+		end)
+	end
+	
+	if plr.Character then drawVisuals(plr.Character) end
+	plr.CharacterAdded:Connect(drawVisuals)
+end
+
+for _, p in pairs(Players:GetPlayers()) do startDrawingESP(p) end
+Players.PlayerAdded:Connect(startDrawingESP)
+
+local function checkWall(targetPosition, targetCharacter)
+	if not localPlayer.Character or not targetCharacter or not camera then return false end
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = {localPlayer.Character, targetCharacter, camera}
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local result = Workspace:Raycast(camera.CFrame.Position, targetPosition - camera.CFrame.Position, params)
+	return result == nil
+end
+
+local function getAimTarget()
+	local myRole, _ = _G.GetMM2Role(localPlayer)
+	local closest, shortScreen = nil, _G.MM2FovRadius
+	for _, plr in ipairs(Players:GetPlayers()) do
+		local role, _ = _G.GetMM2Role(plr)
+		if plr ~= localPlayer and plr.Character and plr.Character:FindFirstChild("Head") and role ~= "МЕРТВ 💀" then
+			local targetAllowed = false
+			if _G.MM2States.forceMode == "Sheriff" and role:find("ШЕРИФ") then targetAllowed = true
+			elseif _G.MM2States.forceMode == "Murderer" and role:find("МАРДЕР") then targetAllowed = true
+			elseif _G.MM2States.forceMode == "None" then
+				if myRole:find("ШЕРИФ") and role:find("МАРДЕР") then targetAllowed = true
+				elseif myRole:find("МАРДЕР") and not role:find("МАРДЕР") then targetAllowed = true
+				elseif myRole:find("МИРНЫЙ") and role:find("МАРДЕР") then targetAllowed = true end
+			end
+			if targetAllowed and checkWall(plr.Character.Head.Position, plr.Character) then
+				local sPos, onS = workspace.CurrentCamera:WorldToViewportPoint(plr.Character.Head.Position)
+				if onS then
+					local sDist = (Vector2.new(sPos.X, sPos.Y) - UserInputService:GetMouseLocation()).Magnitude
+					if sDist < shortScreen then shortScreen = sDist closest = plr.Character.Head end
+				end
+			end
+		end
+	end
+	return closest
+end
+_G.GetMM2TargetLogic = getAimTarget
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local localPlayer = Players.LocalPlayer
+local createToggle = _G.CreateMM2Toggle
+local camera = workspace.CurrentCamera
+
+createToggle("Main", "Полет сквозь стены (Noclip Fly)", "fly", function(active)
+	if active then
+		_G.MM2Cons.fly = RunService.Heartbeat:Connect(function()
+			if not _G.MM2States.fly or not localPlayer.Character then return end
+			local root = localPlayer.Character:FindFirstChild("HumanoidRootPart")
+			if not root then return end
+			
+			local mv = Vector3.new(0,0,0)
+			if UserInputService:IsKeyDown(Enum.KeyCode.W) then mv = mv + camera.CFrame.LookVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.S) then mv = mv - camera.CFrame.LookVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.A) then mv = mv - camera.CFrame.RightVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.D) then mv = mv + camera.CFrame.RightVector end
+			
+			root.AssemblyLinearVelocity = mv.Magnitude > 0 and mv.Unit * _G.FlySpeedValue or Vector3.new(0,0,0)
+		end)
+		_G.MM2Cons.noclip = RunService.Stepped:Connect(function()
+			if localPlayer.Character then
+				for _, p in pairs(localPlayer.Character:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = false end end
+			end
+		end)
+	else
+		if _G.MM2Cons.fly then _G.MM2Cons.fly:Disconnect() _G.MM2Cons.fly = nil end
+		if _G.MM2Cons.noclip then _G.MM2Cons.noclip:Disconnect() _G.MM2Cons.noclip = nil end
+	end
+end)
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local localPlayer = Players.LocalPlayer
+local createToggle = _G.CreateMM2Toggle
+
+createToggle("Main", "Безопасная авто-победа (Под карту)", "autoWin", function(active)
+	if active then
+		_G.MM2Cons.autowin = RunService.Heartbeat:Connect(function()
+			if not _G.MM2States.autoWin or not localPlayer.Character then return end
+			local root = localPlayer.Character:FindFirstChild("HumanoidRootPart")
+			if root then root.CFrame = CFrame.new(0, 500, 0) root.AssemblyLinearVelocity = Vector3.new(0,0,0) end
+		end)
+	else
+		if _G.MM2Cons.autowin then _G.MM2Cons.autowin:Disconnect() _G.MM2Cons.autowin = nil end
+	end
+end)
+
+createToggle("Main", "Авто-Сбор Монет (ТП к монетам до 40)", "autoCoin", function(active)
+	if active then
+		local collected = 0
+		_G.MM2Cons.coin = RunService.Heartbeat:Connect(function()
+			if not _G.MM2States.autoCoin or not localPlayer.Character then return end
+			local root = localPlayer.Character:FindFirstChild("HumanoidRootPart")
+			local coinContainer = Workspace:FindFirstChild("Normal") and Workspace.Normal:FindFirstChild("CoinContainer") 
+				or Workspace:FindFirstChild("Map") and Workspace.Map:FindFirstChild("CoinContainer")
+			
+			if root and coinContainer and collected < 40 then
+				for _, coin in pairs(coinContainer:GetChildren()) do
+					if coin:IsA("BasePart") or coin:FindFirstChild("CoinVisual") then
+						root.CFrame = coin.CFrame
+						collected = collected + 1
+						task.wait(0.25)
+						if collected >= 40 or not _G.MM2States.autoCoin then break end
+					end
+				end
+			elseif collected >= 40 then
+				_G.MM2States.autoCoin = false
+				if _G.MM2Cons.coin then _G.MM2Cons.coin:Disconnect() _G.MM2Cons.coin = nil end
+			end
+		end)
+	else
+		if _G.MM2Cons.coin then _G.MM2Cons.coin:Disconnect() _G.MM2Cons.coin = nil end
+	end
+end)
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local localPlayer = Players.LocalPlayer
+local createToggle = _G.CreateMM2Toggle
+local createActionBtn = _G.CreateMM2Action
+local createSlider = _G.CreateMM2Slider
+local camera = Workspace.CurrentCamera
+
+createToggle("Main", "Включить Авто-Килл (Kill Aura)", "killAura", function(active)
+	if active then
+		_G.MM2Cons.aura = RunService.Heartbeat:Connect(function()
+			if not _G.MM2States.killAura or not localPlayer.Character then return end
+			local myRole = _G.GetMM2Role(localPlayer)
+			local myRoot = localPlayer.Character:FindFirstChild("HumanoidRootPart")
+			if not myRoot then return end
+			local weapon = localPlayer.Character:FindFirstChildOfClass("Tool") or localPlayer.Backpack:FindFirstChildOfClass("Tool")
+			
+			for _, p in pairs(Players:GetPlayers()) do
+				if p ~= localPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+					local enemyRoot = p.Character.HumanoidRootPart
+					local role = _G.GetMM2Role(p)
+					
+					if role ~= "МЕРТВ 💀" and role ~= "ОЖИДАНИЕ ⏳" then
+						local enemyHumanoid = p.Character:FindFirstChildOfClass("Humanoid")
+						if enemyHumanoid and enemyHumanoid.Health > 0 then
+							
+							if myRole:find("ШЕРИФ") and role:find("МАРДЕР") then
+								if weapon then
+									weapon.Parent = localPlayer.Character
+									myRoot.CFrame = enemyRoot.CFrame * CFrame.new(0, 3, 9)
+									camera.CFrame = CFrame.new(camera.CFrame.Position, enemyRoot.Position)
+									task.wait(0.03)
+									weapon:Activate()
+									break
+								end
+							elseif myRole:find("МАРДЕР") and not role:find("МАРДЕР") then
+								if weapon then
+									weapon.Parent = localPlayer.Character
+									myRoot.CFrame = enemyRoot.CFrame * CFrame.new(0, 0, 1.2)
+									task.wait(0.02)
+									weapon:Activate()
+									break
+								end
+							end
+							
+						end
+					end
+				end
+			end
+		end)
+	else
+		if _G.MM2Cons.aura then _G.MM2Cons.aura:Disconnect() _G.MM2Cons.aura = nil end
+	end
+end)
+
+createActionBtn("Main", "🔄 ТЕЛЕПОРТ В ЦЕНТР ИГРОВОЙ КАРТЫ", Color3.fromRGB(40, 80, 160), function()
+	local root = localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	
+	local activeMap = Workspace:FindFirstChild("Normal") or Workspace:FindFirstChild("Map")
+	if not activeMap then
+		for _, child in pairs(Workspace:GetChildren()) do
+			if child:IsA("Model") and (child:FindFirstChild("SpawnPoints") or child:FindFirstChild("CoinContainer")) then
+				activeMap = child
+				break
+			end
+		end
+	end
+	
+	if activeMap then
+		local centerCFrame, size = activeMap:GetBoundingBox()
+		root.CFrame = centerCFrame + Vector3.new(0, 10, 0)
+		root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+		print("Мгновенный телепорт в центр карты завершен!")
+	else
+		print("Ошибка: Активная игровая арена еще не загружена сервером!")
+	end
+end)
+
+createSlider("Main", "⚡ СКОРОСТЬ ПОЛЕТА (Fly Speed multiplier)", 20, 200, 60, function(val)
+	_G.FlySpeedValue = val
+end)
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local localPlayer = Players.LocalPlayer
+local createToggle = _G.CreateMM2Toggle
+local createActionBtn = _G.CreateMM2Action
+local createSlider = _G.CreateMM2Slider
+local fovCircle = _G.MM2FovCircle
+local camera = Workspace.CurrentCamera
+
+-- ==================== НАПОЛНЕНИЕ ВКЛАДКИ ESP ====================
+createToggle("ESP", "Включить Chams (Обходной силуэт) + Текст", "esp", function(active)
+	if active then for _, p in pairs(Players:GetPlayers()) do _G.ApplyMM2ESPLogic(p) end
+	else
+		for _, plr in ipairs(Players:GetPlayers()) do
+			for _, oldH in pairs(Workspace:GetChildren()) do
+				if oldH:IsA("Highlight") and oldH.Name == "Chams_" .. plr.Name then oldH:Destroy() end
+			end
+			if plr.Character and plr.Character:FindFirstChild("Head") and plr.Character.Head:FindFirstChild("MM2RoleTag") then 
+				plr.Character.Head.MM2RoleTag:Destroy() 
+			end
+		end
+	end
+end)
+
+createToggle("ESP", "Включить 3D Box ESP (SelectionBox)", "boxEsp", function() end)
+createToggle("ESP", "3D Анатомический Скелет (Кости тела)", "skeletons", function() end)
+createToggle("ESP", "3D Трассеры К Игрокам (Направленные лучи)", "lines", function() end)
+
+-- ==================== НАПОЛНЕНИЕ ВКЛАДКИ AIM ====================
+createToggle("AIM", "Включить Моментальный Аимбот (0 кадров)", "aimbot", function(active)
+	fovCircle.Visible = active
+	if active then
+		_G.MM2Cons.fov = RunService.RenderStepped:Connect(function() fovCircle.Position = UserInputService:GetMouseLocation() end)
+		_G.MM2Cons.aim = RunService.RenderStepped:Connect(function()
+			local t = _G.GetMM2TargetLogic()
+			if t and camera then camera.CFrame = CFrame.new(camera.CFrame.Position, t.Position) end
+		end)
+	else
+		if _G.MM2Cons.aim then _G.MM2Cons.aim:Disconnect() end
+		if _G.MM2Cons.fov then _G.MM2Cons.fov:Disconnect() end
+	end
+end)
+
+createActionBtn("AIM", "🎯 LOCK TARGET: MURDERER", Color3.fromRGB(150, 20, 20), function() _G.MM2States.forceMode = "Murderer" end)
+createActionBtn("AIM", "🎯 LOCK TARGET: SHERIFF", Color3.fromRGB(20, 60, 150), function() _G.MM2States.forceMode = "Sheriff" end)
+createActionBtn("AIM", "🔄 RESET LOCK MODE", Color3.fromRGB(40, 40, 45), function() _G.MM2States.forceMode = "None" end)
+
+createSlider("AIM", "РАДИУС ЗОНЫ FOV КРУГА", 40, 400, _G.MM2FovRadius, function(val) _G.MM2FovRadius = val; fovCircle.Radius = val end)
+createSlider("AIM", "ЦВЕТ КРУГА АИМА (Палитра)", 1, 360, 1, function(hue) fovCircle.Color = Color3.fromHSV(hue/360, 1, 1) end)
+createSlider("AIM", "ПОЛЕ ЗРЕНИЯ КАМЕРЫ (Field of View)", 40, 120, 70, function(val) if camera then camera.FieldOfView = val end end)
+
+-- ==================== НАПОЛНЕНИЕ ВКЛАДКИ THEME ====================
+createSlider("Theme", "ВЫБОР ЦВЕТА ИНТЕРФЕЙСА ХАБА", 1, 360, 340, function(h)
+	local c = Color3.fromHSV(h/360, 1, 1); _G.ThemeColors.Primary = c
+	if _G.MenuStrokeInstance then _G.MenuStrokeInstance.Color = c end
+	if _G.SliderBars then for _, b in pairs(_G.SliderBars) do b.BackgroundColor3 = c end end
+end)
+
+-- ==================== СИСТЕМА СОХРАНЕНИЯ КОНФИГОВ МЕЖДУ СЕССИЯМИ ====================
+local cScroll = _G.MM2Tabs["Config"]
+local textBox = Instance.new("TextBox", cScroll)
+textBox.Size = UDim2.new(1, -8, 0, 36)
+textBox.BackgroundColor3 = Color3.fromRGB(20, 18, 22)
+textBox.Text = "Имя конфига..."
+textBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+textBox.Font = Enum.Font.GothamBold; textBox.TextSize = 11
+Instance.new("UICorner", textBox).CornerRadius = UDim.new(0, 6)
+
+local listContainer = Instance.new("ScrollingFrame", cScroll)
+listContainer.Size = UDim2.new(1, -8, 0, 150)
+listContainer.BackgroundColor3 = Color3.fromRGB(15, 14, 18)
+listContainer.BorderSizePixel = 0
+local layout = Instance.new("UIListLayout", listContainer)
+layout.Padding = UDim.new(0, 5)
+
+local function refreshConfigListUI()
+	for _, child in pairs(listContainer:GetChildren()) do if child:IsA("Frame") then child:Destroy() end end
+	for i, cfg in ipairs(_G.EliteHubGlobalData.SavedConfigs) do
+		local f = Instance.new("Frame", listContainer)
+		f.Size = UDim2.new(1, -5, 0, 34)
+		f.BackgroundColor3 = Color3.fromRGB(25, 22, 28)
+		Instance.new("UICorner", f).CornerRadius = UDim.new(0, 5)
+		
+		local l = Instance.new("TextLabel", f)
+		l.Size = UDim2.new(1, -120, 1, 0)
+		l.Position = UDim2.new(0, 8, 0, 0)
+		l.BackgroundTransparency = 1; l.Text = "📄 " .. cfg.Name .. ".cfg"
+		l.TextColor3 = Color3.fromRGB(255, 255, 255); l.Font = Enum.Font.GothamBold; l.TextSize = 10; l.TextXAlignment = 0
+		
+		local loadBtn = Instance.new("TextButton", f)
+		loadBtn.Size = UDim2.new(0, 50, 0, 22); loadBtn.Position = UDim2.new(1, -108, 0.5, -11)
+		loadBtn.BackgroundColor3 = Color3.fromRGB(40, 80, 150); loadBtn.Text = "LOAD"
+		loadBtn.TextColor3 = Color3.fromRGB(255, 255, 255); loadBtn.Font = Enum.Font.GothamBold; loadBtn.TextSize = 9
+		Instance.new("UICorner", loadBtn).CornerRadius = UDim.new(0, 4)
+		
+		loadBtn.MouseButton1Click:Connect(function()
+			for key, val in pairs(cfg.States) do
+				_G.MM2States[key] = val
+				if _G.RegisteredToggles and _G.RegisteredToggles[key] then _G.RegisteredToggles[key](val) end
+			end
+			_G.MM2FovRadius = cfg.FovRadius; fovCircle.Radius = cfg.FovRadius
+		end)
+		
+		local delBtn = Instance.new("TextButton", f)
+		delBtn.Size = UDim2.new(0, 45, 0, 22); delBtn.Position = UDim2.new(1, -52, 0.5, -11)
+		delBtn.BackgroundColor3 = Color3.fromRGB(150, 40, 40); delBtn.Text = "DEL"
+		delBtn.TextColor3 = Color3.fromRGB(255, 255, 255); delBtn.Font = Enum.Font.GothamBold; delBtn.TextSize = 9
+		Instance.new("UICorner", delBtn).CornerRadius = UDim.new(0, 4)
+		
+		delBtn.MouseButton1Click:Connect(function()
+			table.remove(_G.EliteHubGlobalData.SavedConfigs, i)
+			refreshConfigListUI()
+		end)
+	end
+	listContainer.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 10)
+end
+
+refreshConfigListUI()
+
+createActionBtn("Config", "💾 СОХРАНИТЬ КОНФИГ ТЕКУЩИХ НАСТРОЕК (SAVE)", Color3.fromRGB(20, 140, 80), function()
+	local name = textBox.Text
+	if name == "" or name == "Имя конфига..." then return end
+	local snapshotStates = {}
+	for k, v in pairs(_G.MM2States) do snapshotStates[k] = v end
+	local existingIndex = nil
+	for i, cfg in ipairs(_G.EliteHubGlobalData.SavedConfigs) do if cfg.Name == name then existingIndex = i break end end
+	if existingIndex then
+		_G.EliteHubGlobalData.SavedConfigs[existingIndex].States = snapshotStates
+		_G.EliteHubGlobalData.SavedConfigs[existingIndex].FovRadius = _G.MM2FovRadius
+	else
+		table.insert(_G.EliteHubGlobalData.SavedConfigs, { Name = name, States = snapshotStates, FovRadius = _G.MM2FovRadius })
+	end
+	refreshConfigListUI()
+	textBox.Text = "Имя конфига..."
+end)
+
+createActionBtn("Config", "❌ ПОЛНОСТЬЮ ВЫГРУЗИТЬ ХАБ", Color3.fromRGB(50, 15, 15), function()
+	for _, oldH in pairs(Workspace:GetChildren()) do
+		if oldH:IsA("Highlight") and string.find(oldH.Name, "Chams_") then oldH:Destroy() end
+	end
+	fovCircle.Visible = false; fovCircle:Remove()
+	if _G.ActiveDrawingObjects then for _, o in pairs(_G.ActiveDrawingObjects) do if o then o:Remove() end end end
+	for _, c in pairs(_G.MM2Cons) do if c then c:Disconnect() end end
+	if _G.MM2InputConnection then _G.MM2InputConnection:Disconnect() end
+	if camera then camera.FieldOfView = 70 end
+	localPlayer.PlayerGui.MM2RoleNeonHub:Destroy()
+end)
